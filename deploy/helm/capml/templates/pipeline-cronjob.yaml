@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: capml-data}
+spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: {{ .Values.pipeline.dataStorage }}}}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: capml-pipeline}
+spec:
+  schedule: {{ .Values.pipeline.schedule | quote }}
+  concurrencyPolicy: Forbid          # never run two batches at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          initContainers:
+            # idempotent: only downloads trace parts that are not on the PVC yet
+            - name: ingest
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: [python, pipeline/ingest_google_trace.py, --out, /data/raw/task_usage_agg,
+                        --workers, "{{ .Values.pipeline.workers }}"]
+              volumeMounts: [{name: data, mountPath: /data}]
+          containers:
+            - name: pipeline
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: [python, -m, pipeline.run, --skip-raw]
+              env:
+                - {name: DATABASE_URL, value: {{ .Values.database.url | quote }}}
+                - {name: DATA_DIR, value: /data}
+                - {name: WORKERS, value: "{{ .Values.pipeline.workers }}"}
+              resources: {{- toYaml .Values.pipeline.resources | nindent 16 }}
+              volumeMounts: [{name: data, mountPath: /data}]
+          volumes: [{name: data, persistentVolumeClaim: {claimName: capml-data}}]

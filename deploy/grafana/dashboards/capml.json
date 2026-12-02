@@ -1,0 +1,539 @@
+{
+ "title": "Cluster Capacity Insights",
+ "uid": "capml",
+ "schemaVersion": 39,
+ "timezone": "utc",
+ "time": {
+  "from": "2011-05-01T00:00:00Z",
+  "to": "2011-06-13T00:00:00Z"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "machine",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "capml-pg"
+    },
+    "refresh": 1,
+    "query": "SELECT machine_id::text FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) ORDER BY days_to_threshold NULLS LAST, cpu_p95_forecast DESC"
+   },
+   {
+    "name": "detector",
+    "type": "custom",
+    "multi": true,
+    "includeAll": true,
+    "query": "rolling_zscore,isolation_forest,residual_cusum",
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Machines: scale_up",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "red"
+     }
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT count(*) AS value FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) AND recommendation='scale_up'"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Machines: watch",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "orange"
+     }
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT count(*) AS value FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) AND recommendation='watch'"
+    }
+   ],
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Machines: ok",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "green"
+     }
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT count(*) AS value FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) AND recommendation='ok'"
+    }
+   ],
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Forecast WAPE (pooled GBM vs. seasonal naive)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT model AS metric, value FROM model_metrics WHERE run_id=(SELECT run_id FROM latest_run) AND task='forecast_24h' AND metric='WAPE' ORDER BY value"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value_and_name"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 4
+   },
+   "id": 4
+  },
+  {
+   "type": "timeseries",
+   "title": "CPU utilisation \u2014 machine $machine (actual, 24h GBM forecast, 7d Prophet)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "fillOpacity": 0
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "upper"
+      },
+      "properties": [
+       {
+        "id": "custom.fillBelowTo",
+        "value": "lower"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 20
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "lower"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT date_trunc('hour',ts) AS time, avg(cpu_util) AS actual FROM raw_metrics WHERE machine_id=$machine AND $__timeFilter(ts) GROUP BY 1 ORDER BY 1"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, yhat AS gbm_24h FROM forecasts WHERE run_id=(SELECT run_id FROM latest_run) AND machine_id=$machine AND metric='cpu_util' ORDER BY 1"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT ts AS time, yhat AS prophet_14d, yhat_lower AS lower, yhat_upper AS upper FROM forecasts WHERE run_id=(SELECT run_id FROM latest_run) AND machine_id=$machine AND metric='cpu_util_7d' ORDER BY 1"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 9
+   },
+   "id": 5
+  },
+  {
+   "type": "table",
+   "title": "Capacity advice (pre-computed)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "cpu_.*"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       }
+      ]
+     }
+    ]
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT machine_id, recommendation, cpu_p95_now, cpu_p95_forecast, round(days_to_threshold::numeric,0) AS days_to_80pct, round(mem_alloc_ratio::numeric,2) AS mem_req_vs_used, reason FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) ORDER BY days_to_threshold NULLS LAST, cpu_p95_forecast DESC"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 14,
+    "h": 9
+   },
+   "id": 6
+  },
+  {
+   "type": "table",
+   "title": "Anomaly events \u2014 machine $machine",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT ts AS start, ts_end AS \"end\", metric, detector, round(value::numeric,3) AS value, round(score::numeric,2) AS score FROM anomalies WHERE run_id=(SELECT run_id FROM latest_run) AND machine_id=$machine AND detector IN ($detector) ORDER BY ts"
+    }
+   ],
+   "gridPos": {
+    "x": 14,
+    "y": 13,
+    "w": 10,
+    "h": 9
+   },
+   "id": 7
+  },
+  {
+   "type": "timeseries",
+   "title": "Cluster: mean CPU and anomaly events per hour",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "events"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       }
+      ]
+     }
+    ]
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT date_trunc('hour',ts) AS time, avg(cpu_util) AS mean_cpu FROM raw_metrics WHERE $__timeFilter(ts) GROUP BY 1 ORDER BY 1"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT date_trunc('hour',ts) AS time, count(*) AS events FROM anomalies WHERE run_id=(SELECT run_id FROM latest_run) AND detector IN ($detector) GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 22,
+    "w": 14,
+    "h": 8
+   },
+   "id": 8
+  },
+  {
+   "type": "barchart",
+   "title": "Anomaly detectors on labelled NAB data (held-out series)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "capml-pg"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "capml-pg"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT model AS detector, max(value) FILTER (WHERE metric='precision') AS precision, max(value) FILTER (WHERE metric='recall') AS recall, max(value) FILTER (WHERE metric='f1') AS f1 FROM model_metrics WHERE run_id=(SELECT run_id FROM latest_run) AND task='anomaly_nab' GROUP BY 1"
+    }
+   ],
+   "gridPos": {
+    "x": 14,
+    "y": 22,
+    "w": 10,
+    "h": 8
+   },
+   "id": 9
+  },
+  {
+   "type": "timeseries",
+   "title": "API request rate (PromQL)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "capml-prom"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "capml-prom"
+     },
+     "expr": "sum by (route) (rate(capml_http_requests_total[5m]))"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "id": 10
+  },
+  {
+   "type": "timeseries",
+   "title": "API p95 latency (PromQL)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "capml-prom"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "capml-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, route) (rate(capml_http_request_seconds_bucket[5m])))"
+    }
+   ],
+   "gridPos": {
+    "x": 8,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "id": 11
+  },
+  {
+   "type": "stat",
+   "title": "Hours since last successful batch (PromQL)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "capml-prom"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "h",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 2
+       }
+      ]
+     }
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "capml-prom"
+     },
+     "expr": "capml_latest_run_age_seconds / 3600"
+    }
+   ],
+   "gridPos": {
+    "x": 16,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "id": 12
+  }
+ ]
+}

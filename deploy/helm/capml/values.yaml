@@ -1,0 +1,19 @@
+image:
+  repository: capml
+  tag: latest
+  pullPolicy: IfNotPresent
+database:
+  # in-cluster Postgres for demo; point to a managed DB in real use
+  url: postgresql://capml:capml@capml-postgres:5432/capml
+postgres:
+  enabled: true
+  storage: 2Gi
+pipeline:
+  schedule: "0 * * * *"      # hourly batch
+  workers: 4
+  dataStorage: 5Gi
+  resources: {requests: {cpu: "2", memory: 4Gi}, limits: {memory: 8Gi}}
+api:
+  replicas: 2
+  ollamaUrl: ""              # optional, e.g. http://ollama:11434
+  resources: {requests: {cpu: 100m, memory: 256Mi}}

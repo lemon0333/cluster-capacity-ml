@@ -1,0 +1,14 @@
+# GitOps: Argo CD syncs the Helm chart from this repo into the cluster
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: capml, namespace: argocd}
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/<you>/cluster-capacity-ml
+    path: deploy/helm/capml
+    targetRevision: main
+  destination: {server: https://kubernetes.default.svc, namespace: capml}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]

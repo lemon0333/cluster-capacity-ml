@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: Postgres
+    uid: capml-pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: capml
+    secureJsonData: {password: capml}
+    jsonData: {database: capml, sslmode: disable, postgresVersion: 1600}
+  - name: Prometheus
+    uid: capml-prom
+    type: prometheus
+    url: http://prometheus:9090

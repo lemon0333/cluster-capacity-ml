@@ -1,0 +1,33 @@
+{{- if .Values.postgres.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: capml-postgres}
+spec:
+  serviceName: capml-postgres
+  replicas: 1
+  selector: {matchLabels: {app: capml-postgres}}
+  template:
+    metadata: {labels: {app: capml-postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          env:
+            - {name: POSTGRES_USER, value: capml}
+            - {name: POSTGRES_PASSWORD, value: capml}
+            - {name: POSTGRES_DB, value: capml}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports: [{containerPort: 5432}]
+          readinessProbe: {exec: {command: [pg_isready, -U, capml]}, periodSeconds: 5}
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: {{ .Values.postgres.storage }}}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: capml-postgres}
+spec:
+  selector: {app: capml-postgres}
+  ports: [{port: 5432}]
+{{- end }}
