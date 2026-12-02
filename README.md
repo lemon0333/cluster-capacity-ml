@@ -6,6 +6,23 @@ batch job**, stored in Postgres, and served to a read-only API, a Grafana dashbo
 
 ![machine example](reports/figures/machine_example.png)
 
+## Running on kind
+
+The whole stack (Postgres, batch CronJob, FastAPI, Prometheus, Grafana) deployed with the Helm
+chart on a local kind cluster (`WORKERS=2 ./scripts/kind-up.sh`, Apple Silicon, 4 CPU / 8 GB).
+The batch job finished in about 6 minutes; pod status is in
+[`docs/screenshots/kubectl_status.txt`](docs/screenshots/kubectl_status.txt).
+
+**Cluster Capacity Insights** (`/d/capml`): results from the trace, May–June 2011. Machine 904000
+gets a `scale_up` recommendation.
+
+![Grafana dashboard](docs/screenshots/grafana_dashboard.png)
+
+**Service health** (`/d/capml-service`): live PromQL panels for the API and how fresh the batch
+results are. They are on a separate dashboard because the trace dashboard is fixed to 2011.
+
+![Grafana service health](docs/screenshots/grafana_service_health.png)
+
 ## What it does
 
 | Question an operator asks | Component | Output table |
@@ -121,7 +138,8 @@ pytest -q
 ```
 
 Kubernetes on a laptop: `scripts/kind-up.sh` creates a kind cluster, mounts the aggregated data,
-installs the chart, runs the batch once and waits for API, Prometheus and Grafana.
+installs the chart, runs the batch once and waits for API, Prometheus and Grafana
+(see [Running on kind](#running-on-kind)).
 
 Chart: `deploy/helm/capml` (hourly CronJob with an idempotent ingest init container,
 API Deployment with readiness probe and scrape annotations, demo Postgres StatefulSet, demo Prometheus with pod discovery and Grafana with the dashboard provisioned) and

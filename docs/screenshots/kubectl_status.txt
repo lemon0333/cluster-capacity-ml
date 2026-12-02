@@ -1,0 +1,14 @@
+# kubectl -n capml get pods,cronjob,jobs  (2026-12-02T08:35Z, kind cluster 'capml', colima arm64 4 CPU/8 GB)
+NAME                                         READY   STATUS      RESTARTS   AGE
+pod/capml-api-758fb44cd9-8bqnz               1/1     Running     0          15m
+pod/capml-api-758fb44cd9-n7gn8               1/1     Running     0          15m
+pod/capml-grafana-5cfbf4c678-bkpns           1/1     Running     0          7s
+pod/capml-pipeline-manual-1796199675-bzpnp   0/1     Completed   0          14m
+pod/capml-postgres-0                         1/1     Running     0          15m
+pod/capml-prometheus-5989c85cc9-ktx8d        1/1     Running     0          15m
+
+NAME                           SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/capml-pipeline   0 * * * *   <none>     False     0        <none>          15m
+
+NAME                                         STATUS     COMPLETIONS   DURATION   AGE
+job.batch/capml-pipeline-manual-1796199675   Complete   1/1           5m48s      14m
