@@ -12,8 +12,13 @@ pipeline:
   schedule: "0 * * * *"      # hourly batch
   workers: 4
   dataStorage: 5Gi
-  resources: {requests: {cpu: "2", memory: 4Gi}, limits: {memory: 8Gi}}
+  # If set, read pre-aggregated trace data from this node path (e.g. a kind extraMount)
+  # instead of downloading the 45 GB trace into a PVC with the ingest init container.
+  dataHostPath: ""
+  resources: {requests: {cpu: "1", memory: 2Gi}, limits: {memory: 6Gi}}
 api:
   replicas: 2
   ollamaUrl: ""              # optional, e.g. http://ollama:11434
   resources: {requests: {cpu: 100m, memory: 256Mi}}
+monitoring:
+  enabled: true             # demo Prometheus + Grafana with the dashboard pre-provisioned

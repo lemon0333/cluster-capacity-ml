@@ -120,8 +120,11 @@ docker compose up -d api prometheus grafana      # Grafana: http://localhost:300
 pytest -q
 ```
 
-Kubernetes: `deploy/helm/capml` (hourly CronJob with an idempotent ingest init container,
-API Deployment with readiness probe and scrape annotations, demo Postgres StatefulSet) and
+Kubernetes on a laptop: `scripts/kind-up.sh` creates a kind cluster, mounts the aggregated data,
+installs the chart, runs the batch once and waits for API, Prometheus and Grafana.
+
+Chart: `deploy/helm/capml` (hourly CronJob with an idempotent ingest init container,
+API Deployment with readiness probe and scrape annotations, demo Postgres StatefulSet, demo Prometheus with pod discovery and Grafana with the dashboard provisioned) and
 `deploy/argocd-application.yaml` for GitOps.
 
 ## Limitations

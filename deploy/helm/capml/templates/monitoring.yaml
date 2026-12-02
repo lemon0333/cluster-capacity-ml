@@ -1,0 +1,102 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: capml-prometheus}
+data:
+  prometheus.yml: |
+    global: {scrape_interval: 15s}
+    scrape_configs:
+      - job_name: capml-api
+        kubernetes_sd_configs: [{role: pod, namespaces: {names: [{{ .Release.Namespace }}]}}]
+        relabel_configs:
+          - {source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape], action: keep, regex: "true"}
+          - {source_labels: [__address__], regex: '([^:]+)(?::\d+)?', replacement: '${1}:8000', target_label: __address__}
+          - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: capml-prometheus}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: capml-prometheus}
+rules: [{apiGroups: [""], resources: [pods], verbs: [get, list, watch]}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: capml-prometheus}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: capml-prometheus}
+subjects: [{kind: ServiceAccount, name: capml-prometheus, namespace: {{ .Release.Namespace }}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: capml-prometheus}
+spec:
+  selector: {matchLabels: {app: capml-prometheus}}
+  template:
+    metadata: {labels: {app: capml-prometheus}}
+    spec:
+      serviceAccountName: capml-prometheus
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.53.0
+          args: [--config.file=/etc/prometheus/prometheus.yml]
+          ports: [{containerPort: 9090}]
+          volumeMounts: [{name: cfg, mountPath: /etc/prometheus}]
+      volumes: [{name: cfg, configMap: {name: capml-prometheus}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: capml-prometheus}
+spec: {selector: {app: capml-prometheus}, ports: [{port: 9090}]}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: capml-grafana-provisioning}
+data:
+  datasources.yml: |
+    apiVersion: 1
+    datasources:
+      - {name: Postgres, uid: capml-pg, type: grafana-postgresql-datasource, url: "capml-postgres:5432", user: capml,
+         secureJsonData: {password: capml}, jsonData: {database: capml, sslmode: disable, postgresVersion: 1600}}
+      - {name: Prometheus, uid: capml-prom, type: prometheus, url: "http://capml-prometheus:9090"}
+  dashboards.yml: |
+    apiVersion: 1
+    providers: [{name: capml, type: file, options: {path: /var/lib/grafana/dashboards}}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: capml-grafana-dashboards}
+data:
+  capml.json: |-
+{{ .Files.Get "files/capml.json" | indent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: capml-grafana}
+spec:
+  selector: {matchLabels: {app: capml-grafana}}
+  template:
+    metadata: {labels: {app: capml-grafana}}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.1.0
+          env:
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "true"}
+            - {name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Admin}
+            - {name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH, value: /var/lib/grafana/dashboards/capml.json}
+          ports: [{containerPort: 3000}]
+          volumeMounts:
+            - {name: prov, mountPath: /etc/grafana/provisioning/datasources/ds.yml, subPath: datasources.yml}
+            - {name: prov, mountPath: /etc/grafana/provisioning/dashboards/dash.yml, subPath: dashboards.yml}
+            - {name: dash, mountPath: /var/lib/grafana/dashboards}
+      volumes:
+        - {name: prov, configMap: {name: capml-grafana-provisioning}}
+        - {name: dash, configMap: {name: capml-grafana-dashboards}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: capml-grafana}
+spec: {selector: {app: capml-grafana}, ports: [{port: 3000}]}
+{{- end }}
