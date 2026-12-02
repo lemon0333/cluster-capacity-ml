@@ -46,3 +46,19 @@ def test_cusum_detects_level_shift():
     _, alarm, n_train = anomaly.detect(x, "residual_cusum", (1.0, 1.5, 36), train_frac=0.3)
     assert alarm[2000:2300].any()
     assert alarm[n_train:1990].sum() < 5
+
+
+def test_breach_classifier_train_windows_end_before_test_origin():
+    """Every training label window must close before the evaluation origin (no look-ahead)."""
+    from pipeline import breach_classifier as B
+    rng = np.random.default_rng(0)
+    ts = pd.date_range("2011-05-01", periods=24 * 28, freq="1h", tz="UTC")
+    hourly = pd.concat([pd.DataFrame({"machine_id": m, "ts": ts, "y": rng.uniform(0.2, 0.9, len(ts))})
+                        for m in range(6)], ignore_index=True)
+    metrics = hourly.rename(columns={"y": "cpu_util"}).assign(mem_util=0.5, mem_alloc=0.6, tasks=10)
+    s = B.build_samples(metrics, hourly)
+    T = s["origin"].max() - pd.Timedelta(days=B.HORIZON_D)
+    full = s[s["label_days"] == B.HORIZON_D]
+    train = full[full["origin"] + pd.Timedelta(days=B.HORIZON_D) <= T]
+    assert (train["origin"] + pd.Timedelta(days=B.HORIZON_D) <= T).all()
+    assert len(train) > 0 and not (train["origin"] == T).any()

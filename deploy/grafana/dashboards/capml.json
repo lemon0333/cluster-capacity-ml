@@ -297,6 +297,39 @@
         "value": "percentunit"
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "breach_prob_7d"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background",
+         "mode": "gradient"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "continuous-GrYlRd"
+        }
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "max",
+        "value": 1
+       }
+      ]
      }
     ]
    },
@@ -310,7 +343,7 @@
      "rawQuery": true,
      "editorMode": "code",
      "format": "table",
-     "rawSql": "SELECT machine_id, recommendation, cpu_p95_now, cpu_p95_forecast, round(days_to_threshold::numeric,0) AS days_to_80pct, round(mem_alloc_ratio::numeric,2) AS mem_req_vs_used, reason FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) ORDER BY days_to_threshold NULLS LAST, cpu_p95_forecast DESC"
+     "rawSql": "SELECT machine_id, recommendation, cpu_p95_now, cpu_p95_forecast, round(days_to_threshold::numeric,0) AS days_to_80pct, round(breach_prob_7d::numeric,2) AS breach_prob_7d, round(mem_alloc_ratio::numeric,2) AS mem_req_vs_used, reason FROM capacity_advice WHERE run_id=(SELECT run_id FROM latest_run) ORDER BY days_to_threshold NULLS LAST, cpu_p95_forecast DESC"
     }
    ],
    "gridPos": {

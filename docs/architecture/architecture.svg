@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="640" viewBox="0 0 1460 640" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1460" height="640" fill="#ffffff"/>
+<rect x="250" y="30" width="990" height="590" rx="10" fill="none" stroke="#b8b8b8" stroke-width="1.5"/>
+<text x="262" y="52" font-size="13" font-weight="600" fill="#555555">Kubernetes (kind) · Helm chart · Argo CD GitOps</text>
+<rect x="270" y="92" width="420" height="510" rx="10" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="282" y="114" font-size="13" font-weight="600" fill="#555555">Batch pipeline · CronJob (hourly)</text>
+<polyline points="220,172 290,172" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="480,204 480,240" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="350,304 350,340" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="480,304 480,340" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="610,304 610,340" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="350,470 350,510" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="480,470 480,510" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="610,470 610,510" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="220,547 290,547" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="255" y="540" font-size="11" fill="#555555" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">labels</text>
+<polyline points="670,405 760,405" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="715" y="398" font-size="11" fill="#555555" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">write · run_id</text>
+<polyline points="865,300 865,185 1010,185" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="940" y="178" font-size="11" fill="#555555" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">read latest_run</text>
+<polyline points="970,445 1010,445" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="990" y="438" font-size="11" fill="#555555" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4">SQL</text>
+<polyline points="1110,290 1110,240" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1118" y="270" font-size="11" fill="#555555" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">scrape /metrics</text>
+<polyline points="1110,350 1110,400" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="1118" y="380" font-size="11" fill="#555555" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4">PromQL</text>
+<polyline points="1110,130 1110,110" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<polyline points="1210,185 1260,185 1260,305 1290,305" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<polyline points="1210,445 1260,445 1260,345 1290,345" fill="none" stroke="#8a8a8a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="30" y="130" width="190" height="84" rx="8" fill="#f3f3f3" stroke="#9c9c9c" stroke-width="1.6"/>
+<text x="125.0" y="152" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Google cluster trace 2011</text>
+<text x="125.0" y="170" font-size="11.5" fill="#555555" text-anchor="middle">GCS · 29 days · 45 GB</text>
+<text x="125.0" y="186" font-size="11.5" fill="#555555" text-anchor="middle">task-level usage</text>
+<rect x="30" y="505" width="190" height="84" rx="8" fill="#f3f3f3" stroke="#9c9c9c" stroke-width="1.6"/>
+<text x="125.0" y="527" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">NAB AWS CloudWatch</text>
+<text x="125.0" y="545" font-size="11.5" fill="#555555" text-anchor="middle">17 series with labelled</text>
+<text x="125.0" y="561" font-size="11.5" fill="#555555" text-anchor="middle">anomaly windows</text>
+<rect x="290" y="140" width="380" height="64" rx="8" fill="#e6f0fc" stroke="#257de0" stroke-width="1.6"/>
+<text x="480.0" y="162" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Ingest (init container)</text>
+<text x="480.0" y="180" font-size="11.5" fill="#555555" text-anchor="middle">stream 500 parts → machine × 5-min aggregates</text>
+<rect x="290" y="240" width="380" height="64" rx="8" fill="#e6f0fc" stroke="#257de0" stroke-width="1.6"/>
+<text x="480.0" y="262" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Feature engineering · Pandas</text>
+<text x="480.0" y="280" font-size="11.5" fill="#555555" text-anchor="middle">lags, rolling stats, horizon h, calendar, cluster load</text>
+<rect x="290" y="340" width="120" height="130" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.6"/>
+<text x="350.0" y="362" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Forecast</text>
+<text x="350.0" y="380" font-size="11.5" fill="#555555" text-anchor="middle">Pooled GBM 24h</text>
+<text x="350.0" y="396" font-size="11.5" fill="#555555" text-anchor="middle">+ conformal band</text>
+<text x="350.0" y="412" font-size="11.5" fill="#555555" text-anchor="middle">Prophet 7d</text>
+<text x="350.0" y="428" font-size="11.5" fill="#555555" text-anchor="middle">vs baselines</text>
+<rect x="420" y="340" width="120" height="130" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.6"/>
+<text x="480.0" y="362" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Anomaly</text>
+<text x="480.0" y="380" font-size="11.5" fill="#555555" text-anchor="middle">robust z-score</text>
+<text x="480.0" y="396" font-size="11.5" fill="#555555" text-anchor="middle">IsolationForest</text>
+<text x="480.0" y="412" font-size="11.5" fill="#555555" text-anchor="middle">residual CUSUM</text>
+<rect x="550" y="340" width="120" height="130" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="1.6"/>
+<text x="610.0" y="362" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Capacity</text>
+<text x="610.0" y="380" font-size="11.5" fill="#555555" text-anchor="middle">p95 rule:</text>
+<text x="610.0" y="396" font-size="11.5" fill="#555555" text-anchor="middle">scale_up / watch</text>
+<text x="610.0" y="412" font-size="11.5" fill="#555555" text-anchor="middle">+ breach classifier</text>
+<text x="610.0" y="428" font-size="11.5" fill="#555555" text-anchor="middle">(logistic, 7d)</text>
+<rect x="290" y="510" width="380" height="74" rx="8" fill="#e6f0fc" stroke="#257de0" stroke-width="1.6"/>
+<text x="480.0" y="532" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Evaluation → model_metrics</text>
+<text x="480.0" y="550" font-size="11.5" fill="#555555" text-anchor="middle">rolling-origin backtest · NAB held-out series</text>
+<text x="480.0" y="566" font-size="11.5" fill="#555555" text-anchor="middle">walk-forward classifier · interval coverage</text>
+<rect x="760" y="300" width="210" height="200" rx="8" fill="#e0f6f1" stroke="#00a888" stroke-width="1.6"/>
+<text x="865.0" y="322" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">PostgreSQL</text>
+<text x="865.0" y="340" font-size="11.5" fill="#555555" text-anchor="middle">raw_metrics</text>
+<text x="865.0" y="356" font-size="11.5" fill="#555555" text-anchor="middle">forecasts</text>
+<text x="865.0" y="372" font-size="11.5" fill="#555555" text-anchor="middle">anomalies</text>
+<text x="865.0" y="388" font-size="11.5" fill="#555555" text-anchor="middle">capacity_advice</text>
+<text x="865.0" y="404" font-size="11.5" fill="#555555" text-anchor="middle">model_metrics</text>
+<text x="865.0" y="420" font-size="11.5" fill="#555555" text-anchor="middle">model_runs → latest_run</text>
+<rect x="1010" y="64" width="200" height="46" rx="8" fill="#ffffff" stroke="#9c9c9c" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1110.0" y="86" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Ollama (optional)</text>
+<text x="1110.0" y="104" font-size="11.5" fill="#555555" text-anchor="middle">rephrases advice text only</text>
+<rect x="1010" y="130" width="200" height="110" rx="8" fill="#fdeee6" stroke="#e76624" stroke-width="1.6"/>
+<text x="1110.0" y="152" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">FastAPI × 2</text>
+<text x="1110.0" y="170" font-size="11.5" fill="#555555" text-anchor="middle">/machines  /forecast</text>
+<text x="1110.0" y="186" font-size="11.5" fill="#555555" text-anchor="middle">/anomalies  /advisor</text>
+<text x="1110.0" y="202" font-size="11.5" fill="#555555" text-anchor="middle">/runs/latest  /metrics</text>
+<rect x="1010" y="290" width="200" height="60" rx="8" fill="#fdf4e0" stroke="#d28e05" stroke-width="1.6"/>
+<text x="1110.0" y="312" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Prometheus</text>
+<text x="1110.0" y="330" font-size="11.5" fill="#555555" text-anchor="middle">pod discovery, 15s scrape</text>
+<rect x="1010" y="400" width="200" height="90" rx="8" fill="#fdf4e0" stroke="#d28e05" stroke-width="1.6"/>
+<text x="1110.0" y="422" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">Grafana</text>
+<text x="1110.0" y="440" font-size="11.5" fill="#555555" text-anchor="middle">Capacity dashboard (SQL)</text>
+<text x="1110.0" y="456" font-size="11.5" fill="#555555" text-anchor="middle">Service health (PromQL)</text>
+<rect x="1290" y="280" width="150" height="90" rx="8" fill="#f3f3f3" stroke="#666666" stroke-width="1.6"/>
+<text x="1365.0" y="302" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">SRE / advisor</text>
+<text x="1365.0" y="320" font-size="11.5" fill="#555555" text-anchor="middle">dashboards, API,</text>
+<text x="1365.0" y="336" font-size="11.5" fill="#555555" text-anchor="middle">capacity briefings</text>
+</svg>

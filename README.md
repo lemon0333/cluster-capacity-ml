@@ -1,5 +1,7 @@
 # Cluster Capacity Insights
 
+![architecture](docs/architecture/architecture.png)
+
 Forecasting and anomaly detection for cloud-cluster telemetry. Results are **pre-computed in a
 batch job**, stored in Postgres, and served to a read-only API, a Grafana dashboard and an
 "advisor" endpoint.
@@ -28,26 +30,15 @@ results are. They are on a separate dashboard because the trace dashboard is fix
 | Question an operator asks | Component | Output table |
 |---|---|---|
 | What will CPU look like over the next 24h? | Pooled gradient-boosting model (one model for all machines) | `forecasts` |
-| Will this machine run out of CPU in the next 7 days? | Prophet trend + seasonality, then a p95 threshold rule | `capacity_advice` |
+| Will this machine run out of CPU in the next 7 days? | Prophet trend + seasonality, then a p95 threshold rule; logistic breach classifier as a second opinion | `capacity_advice` |
 | Is something off right now? | Rolling z-score, IsolationForest, residual CUSUM | `anomalies` |
 | How good are these models? | Rolling-origin backtest, labelled anomaly benchmark | `model_metrics` |
 
 ## Architecture
 
-```
-GCS: Google cluster trace 2011 ──▶ ingest (500 parts, streamed, ~200-machine sample)
-                                     │  5-min machine aggregates (parquet)
-                                     ▼
-                  ┌──────────── batch pipeline (K8s CronJob, hourly) ────────────┐
-                  │ Pandas features ─▶ forecast (GBM 24h, Prophet 7d) ─▶ capacity │
-                  │                 └▶ anomaly detectors (tuned on NAB labels)    │
-                  └───────────────────────────────┬──────────────────────────────┘
-                                                  ▼   versioned by run_id
-                                              Postgres
-                               ┌──────────────────┼───────────────────┐
-                          FastAPI (read-only)   Grafana (SQL)    /metrics ─▶ Prometheus (PromQL)
-                          /advisor (+ optional Ollama rephrasing)
-```
+The diagram at the top is generated from code. Editable source: [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio)
+(open in [diagrams.net](https://app.diagrams.net)); regenerate PNG/SVG/drawio with
+`python docs/architecture/make_diagram.py`.
 
 Every run writes a new `run_id`; consumers read the `latest_run` view, so the dashboard never
 shows a half-written run.
@@ -113,6 +104,56 @@ shows a half-written run.
 
 The reason string also flags machines whose memory requests are more than 2× their actual usage.
 
+**Hold-out check of the advice.** Trained on the first 22 days, compared with what actually happened
+in the last 7 (`reports/eval_extra.py`). 131 of 191 machines crossed 80% that week, during a
+cluster-wide load surge the earlier weeks did not show.
+
+| Rule | Flagged | Precision | Recall |
+|---|---|---|---|
+| Naive: already hot (p95 now ≥ 80%) | 13 | 1.00 | 0.10 |
+| `scale_up` | 15 | 0.93 | 0.11 |
+| `scale_up` + `watch` | 53 | 0.85 | 0.34 |
+
+When it warns it is usually right; most of the surge was not foreseeable from 22 days of history.
+
+### Breach classifier: "will this machine's daily p95 CPU cross 80% within 7 days?"
+
+Samples are (machine, day) pairs: 15 features from the 7 days before the origin (p95/mean/max,
+share of hot hours, p95 slope, memory, task count trend, cluster-wide load and its change),
+label from the following 7 days. 4,393 samples.
+
+Evaluated walk-forward over 9 origins: for each origin T, train only on origins whose label window
+closed before T, pick the decision threshold on the most recent of those (inner time split), score T.
+The rule baseline gets the same tuned threshold.
+
+| Model | ROC-AUC | PR-AUC | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Rule: p95 of last 7 days ≥ tuned threshold | 0.751 | 0.839 | 0.84 | 0.47 | 0.51 |
+| **Logistic regression** | **0.754** | **0.840** | 0.91 | 0.41 | 0.50 |
+| Gradient-boosted classifier | 0.679 | 0.795 | 0.88 | 0.36 | 0.46 |
+
+* The classifier **matches but does not beat** a well-tuned one-feature rule. The base rate moved
+  from ~24% to ~70% within three weeks, and 1.7k training samples are too few for the boosted
+  model (it overfits; logistic regression does not).
+* Kept as a second opinion: `capacity_advice.breach_prob_7d` (logistic) is stored next to the rule
+  and shown in Grafana. Mean probability per tier: scale_up 0.96, watch 0.80, ok 0.47, rightsize 0.27.
+* `tests/test_pipeline.py` checks that no training label window overlaps the evaluation origin.
+
+### Prediction-interval calibration
+
+Do the "80%" intervals contain the truth 80% of the time? (3 rolling origins × 24h × 191 machines)
+
+| Interval | Coverage | Mean width |
+|---|---|---|
+| Pooled GBM quantiles (q10–q90) | 74.5% | 0.30 |
+| Prophet 80% interval | 54.0% | 0.30 |
+| **Pooled GBM + split-conformal** | **80.9%** | 0.37 |
+| Prophet + split-conformal | 74.8% | 0.48 |
+
+Split-conformal (CQR) widens each origin's interval by the 80% quantile of the errors seen at the
+previous origin. The production 24h forecast applies the same margin (≈ 0.03), recorded in
+`model_metrics` as `conformal_margin`.
+
 ## API
 
 | Endpoint | Purpose |
@@ -147,7 +188,7 @@ API Deployment with readiness probe and scrape annotations, demo Postgres Statef
 
 ## Limitations
 
-* 29 days of history is short for capacity planning, so the 7-day projection is a demo of the
-  mechanism, not a validated long-horizon forecast. The 7-day horizon is not backtested.
+* 29 days of history is short for capacity planning. The 7-day advice is checked on one
+  held-out week only, and that week contains a regime change.
 * The trace's timestamps are offsets; they are anchored to 2011-05-01 for readability.
 * NAB is small (17 series, ~30 anomaly windows), so the F1 numbers have wide error bars.

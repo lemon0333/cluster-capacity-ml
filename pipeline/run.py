@@ -9,7 +9,7 @@ import time
 
 import pandas as pd
 
-from . import anomaly, capacity, forecast, store
+from . import anomaly, breach_classifier, capacity, forecast, store
 from .config import CAPACITY_HORIZON_D, DATA_DIR
 from .data import build_metrics, to_hourly
 
@@ -50,7 +50,11 @@ def main():
                    for k in ("MAE", "RMSE", "WAPE")]
 
         # 2) production forecasts: 24h pooled GBM + 7d Prophet (for capacity)
+        margin = forecast.conformal_margin(fc_preds)
         short = forecast.forecast_next(hourly).assign(metric="cpu_util", model="pooled_gbm")
+        short["yhat_lower"] = (short["yhat_lower"] - margin).clip(lower=0)
+        short["yhat_upper"] = short["yhat_upper"] + margin
+        mm.append({"task": "forecast_24h", "model": "pooled_gbm", "metric": "conformal_margin", "value": margin})
         fut = {mid: pd.date_range(g.ts.max() + pd.Timedelta(hours=1), periods=24 * CAPACITY_HORIZON_D, freq="1h")
                for mid, g in hourly.groupby("machine_id")}
         long = forecast.prophet_forecast(hourly, fut, workers=a.workers)
@@ -81,6 +85,18 @@ def main():
 
         # 4) capacity advice
         adv = capacity.advise(hourly, long, metrics)
+
+        # 5) classification: P(daily p95 CPU crosses the threshold within 7 days)
+        samples = breach_classifier.build_samples(metrics, hourly)
+        cls_sum, cls_per = breach_classifier.rolling_eval(samples)
+        cls_per.to_csv(f"{a.reports}/breach_classifier_per_origin.csv", index=False)
+        cls_sum.to_csv(f"{a.reports}/breach_classifier.csv", index=False)
+        log.info("breach classifier (walk-forward)\n%s", cls_sum)
+        for r in cls_sum.to_dict("records"):
+            mm += [{"task": "breach_7d", "model": r["model"], "metric": k, "value": r[k]}
+                   for k in ("roc_auc", "pr_auc", "precision", "recall", "f1")]
+        prob = breach_classifier.predict_latest(samples, "logistic_regression")
+        adv = adv.merge(prob, on="machine_id", how="left")
         store.write(conn, "capacity_advice", run_id, adv)
         log.info("capacity advice: %s", adv.recommendation.value_counts().to_dict())
 

@@ -103,7 +103,9 @@ def rolling_origin_eval(hourly: pd.DataFrame, n_origins: int = 4, step_h: int = 
         p["origin"] = T
         p["seasonal_naive_24h"] = te["lag_24"].values
         p["seasonal_naive_168h"] = te["lag_168"].values
-        p["pooled_gbm"] = PooledGBM().fit(tr).predict(te)["yhat"].values
+        g = PooledGBM().fit(tr).predict(te)
+        p["pooled_gbm"] = g["yhat"].values
+        p["gbm_lower"], p["gbm_upper"] = g["yhat_lower"].values, g["yhat_upper"].values
         if with_prophet:
             train = hourly[hourly["ts"] < T]
             fut = {mid: g["ts"].values for mid, g in te.groupby("machine_id")}
@@ -128,3 +130,12 @@ def forecast_next(hourly: pd.DataFrame, hours: int = HORIZON) -> pd.DataFrame:
     fut = fut[fut["h"] == (fut["ts"] - T) // pd.Timedelta(hours=1) + 1]
     return pd.concat([fut[["machine_id", "ts"]].reset_index(drop=True),
                       model.predict(fut).reset_index(drop=True)], axis=1)
+
+
+def conformal_margin(preds: pd.DataFrame, level: float = 0.8) -> float:
+    """Split-conformal (CQR) margin from the most recent backtest origin: how much the
+    GBM quantile interval must be widened so that `level` of past outcomes fall inside."""
+    last = preds[preds["origin"] == preds["origin"].max()]
+    score = np.maximum(last["gbm_lower"] - last["y"], last["y"] - last["gbm_upper"])
+    n = len(score)
+    return float(np.quantile(score, min(1.0, np.ceil((n + 1) * level) / n)))

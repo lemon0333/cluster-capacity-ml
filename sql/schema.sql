@@ -72,5 +72,8 @@ CREATE TABLE IF NOT EXISTS capacity_advice (
     PRIMARY KEY (run_id, machine_id)
 );
 
+-- added later: classifier probability next to the rule-based recommendation
+ALTER TABLE capacity_advice ADD COLUMN IF NOT EXISTS breach_prob_7d DOUBLE PRECISION;
+
 CREATE OR REPLACE VIEW latest_run AS
 SELECT max(run_id) AS run_id FROM model_runs WHERE status = 'success';
