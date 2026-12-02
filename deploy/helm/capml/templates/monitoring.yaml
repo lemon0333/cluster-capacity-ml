@@ -70,6 +70,8 @@ metadata: {name: capml-grafana-dashboards}
 data:
   capml.json: |-
 {{ .Files.Get "files/capml.json" | indent 4 }}
+  capml-service.json: |-
+{{ .Files.Get "files/capml-service.json" | indent 4 }}
 ---
 apiVersion: apps/v1
 kind: Deployment

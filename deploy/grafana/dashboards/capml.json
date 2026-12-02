@@ -436,104 +436,14 @@
     "h": 8
    },
    "id": 9
-  },
+  }
+ ],
+ "links": [
   {
-   "type": "timeseries",
-   "title": "API request rate (PromQL)",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "capml-prom"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "capml-prom"
-     },
-     "expr": "sum by (route) (rate(capml_http_requests_total[5m]))"
-    }
-   ],
-   "gridPos": {
-    "x": 0,
-    "y": 30,
-    "w": 8,
-    "h": 7
-   },
-   "id": 10
-  },
-  {
-   "type": "timeseries",
-   "title": "API p95 latency (PromQL)",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "capml-prom"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "capml-prom"
-     },
-     "expr": "histogram_quantile(0.95, sum by (le, route) (rate(capml_http_request_seconds_bucket[5m])))"
-    }
-   ],
-   "gridPos": {
-    "x": 8,
-    "y": 30,
-    "w": 8,
-    "h": 7
-   },
-   "id": 11
-  },
-  {
-   "type": "stat",
-   "title": "Hours since last successful batch (PromQL)",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "capml-prom"
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "h",
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "red",
-        "value": 2
-       }
-      ]
-     }
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "capml-prom"
-     },
-     "expr": "capml_latest_run_age_seconds / 3600"
-    }
-   ],
-   "gridPos": {
-    "x": 16,
-    "y": 30,
-    "w": 8,
-    "h": 7
-   },
-   "id": 12
+   "title": "Service health (Prometheus, live)",
+   "type": "link",
+   "url": "/d/capml-service",
+   "icon": "dashboard"
   }
  ]
 }
